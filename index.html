@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطلة جمع الكسور المتقاربة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #1abc9c;
+            --warning: #f72585;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #2b2d42;
+            --shape-border: #ffb703;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 50px;
+            background-image: radial-gradient(#e5e5e5 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* Header */
+        .top-bar {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 4px solid var(--primary);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .student-info { display: flex; align-items: center; gap: 10px; }
+        .student-info input {
+            padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; outline: none; transition: 0.3s;
+        }
+        .student-info input:focus { border-color: var(--primary); }
+
+        .stars-container {
+            font-size: 24px; font-weight: bold; color: #ffb703; background: #fff3cd;
+            padding: 5px 15px; border-radius: 20px; border: 2px solid #ffe69c; display: flex; align-items: center; gap: 5px;
+        }
+
+        .container { max-width: 900px; margin: 30px auto; padding: 0 15px; }
+        .page-title { text-align: center; color: var(--secondary); font-size: 2.5rem; margin-bottom: 30px; }
+
+        /* Sections */
+        .section {
+            background: var(--card-bg); border-radius: 20px; padding: 30px; margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 3px solid transparent; transition: 0.3s;
+        }
+        .section-title {
+            color: var(--primary); font-size: 1.8rem; border-bottom: 2px dashed #ddd;
+            padding-bottom: 10px; margin-bottom: 20px;
+        }
+
+        .problem-container {
+            background: #fafafa; border: 2px solid #f1f3f5; border-radius: 15px; padding: 20px; margin-bottom: 25px;
+            position: relative; overflow: hidden;
+        }
+
+        /* Shapes */
+        .shapes-area { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 15px 0; flex-wrap: wrap; direction: ltr; }
+        .shape-box { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        
+        .shape-grid {
+            display: flex; flex-wrap: wrap; width: fit-content; max-width: 160px; justify-content: center;
+            border: 3px solid var(--shape-border); border-radius: 8px; overflow: hidden; background: #fff; cursor: pointer;
+        }
+        .shape-part {
+            width: 35px; height: 35px; border: 1px solid var(--shape-border); transition: 0.2s;
+        }
+        .shape-part:hover { background-color: #ffecd1; }
+        .shape-part.colored { background-color: #ffd166; }
+
+        /* Fractions & Math */
+        .math-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 1.5rem; direction: ltr; margin: 15px 0; flex-wrap: wrap; }
+        .fraction { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; color: var(--secondary); }
+        .fraction input {
+            width: 45px; height: 35px; text-align: center; font-size: 1.2rem; border: 2px solid #ccc;
+            border-radius: 6px; outline: none; color: var(--secondary); font-weight: bold;
+        }
+        .fraction input:focus { border-color: var(--primary); background: #eef2ff; }
+        .fraction input:disabled { background: #e9ecef; cursor: not-allowed; border-color: #ddd; color: #6c757d; }
+        .fraction-line { width: 100%; height: 3px; background-color: var(--secondary); margin: 3px 0; border-radius: 2px; }
+        .operator { font-size: 1.8rem; color: var(--warning); font-weight: bold; margin: 0 5px; }
+        
+        /* Equalization Step Box */
+        .step-box {
+            background: #eef2ff; border: 2px dashed #a5b4fc; border-radius: 10px; padding: 15px;
+            margin: 15px 0; display: flex; flex-direction: column; align-items: center;
+        }
+        .step-title { font-size: 1.1rem; color: #4f46e5; font-weight: bold; margin-bottom: 10px; width: 100%; text-align: right; direction: rtl; }
+
+        /* Buttons & Feedback */
+        .actions { display: flex; align-items: center; gap: 10px; margin-top: 20px; justify-content: flex-end; direction: rtl; }
+        button { padding: 8px 15px; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        
+        .btn-check { background-color: var(--success); color: #fff; box-shadow: 0 4px 0 #12876f; }
+        .btn-check:hover { background-color: #20c997; transform: translateY(2px); box-shadow: 0 2px 0 #12876f; }
+        .btn-check:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+        
+        .btn-retry { background-color: #ffb703; color: #fff; box-shadow: 0 4px 0 #fb8500; }
+        .btn-retry:hover { background-color: #ffa400; transform: translateY(2px); box-shadow: 0 2px 0 #fb8500; }
+
+        .btn-submit { background-color: var(--warning); color: white; font-size: 1.3rem; padding: 15px 30px; box-shadow: 0 5px 0 #c9184a; margin: 40px auto; display: block; width: fit-content; }
+        
+        .feedback { font-size: 1.1rem; font-weight: bold; min-width: 150px; text-align: left; }
+        .feedback.correct { color: #1abc9c; }
+        .feedback.wrong { color: #e63946; }
+
+        .word-problem { background: #fdfcdc; padding: 15px; border-radius: 10px; border-right: 5px solid var(--warning); margin-bottom: 20px; }
+        .word-problem p { font-size: 1.2rem; margin: 0 0 15px 0; line-height: 1.6; }
+
+        @keyframes starPop { 0% { transform: scale(1); } 50% { transform: scale(1.5); text-shadow: 0 0 10px #ffb703; } 100% { transform: scale(1); } }
+        .star-animate { animation: starPop 0.5s ease-in-out; }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6); display: none; 
+            justify-content: center; align-items: center; z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s; }
+        .modal-content {
+            background: #fff; padding: 40px; border-radius: 20px; text-align: center;
+            max-width: 400px; width: 90%; box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            transform: scale(0.8); animation: popUp 0.3s forwards;
+            border: 4px solid var(--shape-border);
+        }
+        .modal-icon { font-size: 4rem; margin-bottom: 10px; }
+        .modal-content h2 { color: var(--secondary); margin-bottom: 15px; font-size: 2rem; }
+        .modal-content p { font-size: 1.2rem; color: #555; margin-bottom: 20px; }
+        .modal-stars {
+            font-size: 2rem; font-weight: bold; color: #ffb703;
+            background: #fff3cd; padding: 10px 20px; border-radius: 15px;
+            display: inline-block; margin-bottom: 30px; border: 2px solid #ffe69c;
+        }
+        .btn-close-modal {
+            background-color: var(--primary); color: white; padding: 12px 25px; 
+            font-size: 1.1rem; width: 100%; box-shadow: 0 4px 0 #324bbd; border: none; cursor: pointer; border-radius: 8px;
+        }
+        .btn-close-modal:hover { background-color: #324bbd; box-shadow: 0 2px 0 #324bbd; transform: translateY(2px); }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popUp { to { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="student-info">
+            <label for="studentName">اسم البطلة:</label>
+            <input type="text" id="studentName" placeholder="اكتبي اسمك هنا...">
+        </div>
+        <div class="stars-container" id="starsDisplay">
+            ⭐ <span id="starsCount">0</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="page-title">✨ بطلة جمع الكسور المتقاربة ✨</h1>
+
+        <!-- القسم الأول: الجمع مع الأشكال -->
+        <div class="section" id="sec1" style="border-color: #4361ee;">
+            <h2 class="section-title" style="color: #4361ee;">🎨 القسم الأول: الجمع باستخدام الأشكال</h2>
+            <p>لوني الأجزاء لمساعدتك، ثم قومي بخطوة توحيد المقام للكسر الصغير قبل إيجاد ناتج الجمع.</p>
+            <div id="shapes-addition-container"></div>
+        </div>
+
+        <!-- القسم الثاني: الجمع بدون أشكال -->
+        <div class="section" id="sec2" style="border-color: #1abc9c;">
+            <h2 class="section-title" style="color: #1abc9c;">✍️ القسم الثاني: الجمع بالخطوات (بدون أشكال)</h2>
+            <p>اعتمدي على مهارتك يا بطلة في توحيد المقامات ذهنياً، ثم اجمعي البسطين معاً.</p>
+            <div id="steps-addition-container"></div>
+        </div>
+
+        <!-- القسم الثالث: المسائل الكلامية -->
+        <div class="section" id="sec3" style="border-color: #fb8500;">
+            <h2 class="section-title" style="color: #fb8500;">📖 القسم الثالث: بطلات المسائل الكلامية</h2>
+            <p>اقرئي القصة جيداً، ثم اكتبي ناتج الجمع النهائي للكسرين.</p>
+            <div id="word-container"></div>
+        </div>
+
+        <button class="btn-submit" onclick="submitResults()">🚀 إنهاء وإرسال النتيجة</button>
+    </div>
+
+    <!-- نافذة النتيجة المنبثقة -->
+    <div id="resultModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-icon">🏆</div>
+            <h2 id="modalTitle">عمل رائع!</h2>
+            <p id="modalMessage">لقد أثبتِ أنكِ بطلة حقيقية في جمع الكسور.</p>
+            <div class="modal-stars">⭐ <span id="modalStarsCount">0</span></div>
+            <button class="btn-close-modal" onclick="closeModal()">إغلاق ومتابعة التدريب</button>
+        </div>
+    </div>
+
+    <script>
+        let stars = 0;
+
+        // أزواج المقامات المتقاربة المتاحة للتوليد العشوائي
+        const fractionPairs = [
+            { d1: 2, d2: 4, mult: 2 }, { d1: 2, d2: 6, mult: 3 }, { d1: 2, d2: 8, mult: 4 }, { d1: 2, d2: 10, mult: 5 },
+            { d1: 3, d2: 6, mult: 2 }, { d1: 3, d2: 9, mult: 3 }, { d1: 3, d2: 12, mult: 4 },
+            { d1: 4, d2: 8, mult: 2 }, { d1: 4, d2: 12, mult: 3 }, { d1: 5, d2: 10, mult: 2 }
+        ];
+
+        // قوالب المسائل الكلامية للجمع فقط (للمؤنث)
+        const wordTemplates = [
+            { text: "صنعت أمك كعكة لذيذة، أكلتِ منها {n1}/{d1} وأكلت أختك {n2}/{d2}. ما الكسر الذي يمثل ما أكلتِهِ أنتِ وأختك معاً؟" },
+            { text: "قرأتِ {n1}/{d1} من كتاب القصص في الصباح، ثم قرأتِ {n2}/{d2} في المساء. ما مجموع ما قرأتِه يا بطلة؟" },
+            { text: "شربتِ {n1}/{d1} لتر من الماء بعد الرياضة، و {n2}/{d2} لتر في وقت الغداء. ما الكسر الذي يمثل مجموع ما شربتِه؟" },
+            { text: "في حديقة المنزل، زرعتِ {n1}/{d1} من مساحة الحديقة بالورود الحمراء، و {n2}/{d2} بالورود البيضاء. ما مجموع المساحة المزروعة بالورود؟" }
+        ];
+
+        // دالة التلوين للأشكال
+        function toggleColor(element) {
+            element.classList.toggle('colored');
+        }
+
+        // تحديث النجوم
+        function updateStars(points) {
+            stars += points;
+            document.getElementById('starsCount').innerText = stars;
+            const containerEl = document.getElementById('starsDisplay');
+            containerEl.classList.remove('star-animate');
+            void containerEl.offsetWidth;
+            containerEl.classList.add('star-animate');
+        }
+
+        // توليد كسور متقاربة صالحة للجمع
+        function generateValidAdditionFractions() {
+            let n1, d1, n2, d2, mult, eq_n1, ans_n;
+            let valid = false;
+            while (!valid) {
+                let pair = fractionPairs[Math.floor(Math.random() * fractionPairs.length)];
+                d1 = pair.d1; d2 = pair.d2; mult = pair.mult;
+                
+                n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
+                n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
+                eq_n1 = n1 * mult;
+
+                ans_n = eq_n1 + n2;
+                // يفضل أن يكون الناتج أقل من أو يساوي 1 صحيح ليسهل تخيله
+                if (ans_n <= d2 && ans_n > 0) valid = true; 
+            }
+            return { n1, d1, n2, d2, eq_n1, ans_n, ans_d: d2 };
+        }
+
+        // رسم الأشكال الديناميكية
+        function renderShapes(d) {
+            let html = `<div class="shape-grid">`;
+            for (let i = 0; i < d; i++) {
+                html += `<div class="shape-part" onclick="toggleColor(this)"></div>`;
+            }
+            html += `</div>`;
+            return html;
+        }
+
+        // ربط حقول توحيد المقامات ببعضها
+        function linkInputs(sourceId, targetId) {
+            const src = document.getElementById(sourceId);
+            const tgt = document.getElementById(targetId);
+            if(src && tgt) {
+                src.addEventListener('input', () => tgt.value = src.value);
+            }
+        }
+
+        // بناء مسألة جمع (مع أشكال أو بدونها)
+        function buildAdditionProblem(containerId, index, showShapes) {
+            const data = generateValidAdditionFractions();
+            const prefix = showShapes ? 'shapes' : 'steps';
+            const problemId = `${prefix}_${index}`;
+            
+            let shapesHtml = '';
+            if (showShapes) {
+                shapesHtml = `
+                    <div class="shapes-area">
+                        <div class="shape-box"><span style="color:var(--secondary)">${data.n1}/${data.d1}</span>${renderShapes(data.d1)}</div>
+                        <div class="operator">+</div>
+                        <div class="shape-box"><span style="color:var(--secondary)">${data.n2}/${data.d2}</span>${renderShapes(data.d2)}</div>
+                    </div>`;
+            }
+
+            const html = `
+                <div class="problem-container" id="container_${problemId}">
+                    <p style="font-weight: bold; font-size: 1.2rem;">${index}) أوجدي ناتج جمع: ${data.n1}/${data.d1} + ${data.n2}/${data.d2}</p>
+                    ${shapesHtml}
+                    
+                    <div class="step-box">
+                        <div class="step-title">1. خطوة التوحيد (نجعل المقام ${data.d1} يشبه ${data.d2}):</div>
+                        <div class="math-row">
+                            <div class="fraction"><span>${data.n1}</span><div class="fraction-line"></div><span>${data.d1}</span></div>
+                            <div class="operator">=</div>
+                            <div class="fraction">
+                                <input type="number" id="eq_n_${problemId}" placeholder="؟">
+                                <div class="fraction-line"></div>
+                                <span>${data.d2}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-box" style="background: #f0fdf4; border-color: #86efac;">
+                        <div class="step-title">2. الآن نجمع المقامات المتشابهة:</div>
+                        <div class="math-row">
+                            <div class="fraction">
+                                <input type="number" id="step2_eq_n_${problemId}" disabled style="background:transparent; border:none;" placeholder="؟">
+                                <div class="fraction-line"></div>
+                                <span>${data.d2}</span>
+                            </div>
+                            <div class="operator">+</div>
+                            <div class="fraction"><span>${data.n2}</span><div class="fraction-line"></div><span>${data.d2}</span></div>
+                            <div class="operator">=</div>
+                            <div class="fraction">
+                                <input type="number" id="ans_n_${problemId}" placeholder="؟">
+                                <div class="fraction-line"></div>
+                                <input type="number" id="ans_d_${problemId}" placeholder="؟">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <span class="feedback" id="fb_${problemId}"></span>
+                        <button class="btn-retry" onclick="rebuildProblem('${containerId}', ${index}, ${showShapes})">إعادة المحاولة بأرقام جديدة</button>
+                        <button class="btn-check" id="btn_${problemId}" 
+                                data-eqn="${data.eq_n1}" data-ansn="${data.ans_n}" data-ansd="${data.ans_d}" 
+                                onclick="checkMathAnswer('${problemId}')">تحقق ✔️</button>
+                    </div>
+                </div>
+            `;
+            
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            const newElement = wrapper.firstElementChild;
+
+            const existingContainer = document.getElementById(`container_${problemId}`);
+            if (existingContainer) {
+                existingContainer.replaceWith(newElement);
+            } else {
+                document.getElementById(containerId).appendChild(newElement);
+            }
+
+            linkInputs(`eq_n_${problemId}`, `step2_eq_n_${problemId}`);
+        }
+
+        // بناء مسألة كلامية (جمع)
+        function buildWordProblem(containerId, index) {
+            const template = wordTemplates[Math.floor(Math.random() * wordTemplates.length)];
+            const data = generateValidAdditionFractions();
+            const problemId = `word_${index}`;
+
+            let text = template.text
+                .replace('{n1}', data.n1).replace('{d1}', data.d1)
+                .replace('{n2}', data.n2).replace('{d2}', data.d2);
+
+            const html = `
+                <div class="word-problem" id="container_${problemId}">
+                    <p><strong>السؤال ${index}:</strong> ${text}</p>
+                    <div class="math-row">
+                        <div class="fraction"><span>${data.n1}</span><div class="fraction-line"></div><span>${data.d1}</span></div>
+                        <div class="operator">+</div>
+                        <div class="fraction"><span>${data.n2}</span><div class="fraction-line"></div><span>${data.d2}</span></div>
+                        <div class="operator">=</div>
+                        <div class="fraction">
+                            <input type="number" id="w_ans_n_${problemId}" placeholder="بسط">
+                            <div class="fraction-line"></div>
+                            <input type="number" id="w_ans_d_${problemId}" placeholder="مقام">
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <span class="feedback" id="fb_${problemId}"></span>
+                        <button class="btn-retry" onclick="rebuildWordProblem('${containerId}', ${index})">تغيير الأرقام</button>
+                        <button class="btn-check" id="btn_${problemId}" 
+                                data-ansn="${data.ans_n}" data-ansd="${data.ans_d}" 
+                                onclick="checkWordAnswer('${problemId}')">تحقق ✔️</button>
+                    </div>
+                </div>
+            `;
+
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = html;
+            const newElement = wrapper.firstElementChild;
+
+            const existingContainer = document.getElementById(`container_${problemId}`);
+            if (existingContainer) {
+                existingContainer.replaceWith(newElement);
+            } else {
+                document.getElementById(containerId).appendChild(newElement);
+            }
+        }
+
+        // دوال إعادة البناء
+        window.rebuildProblem = function(containerId, index, showShapes) { buildAdditionProblem(containerId, index, showShapes); }
+        window.rebuildWordProblem = function(containerId, index) { buildWordProblem(containerId, index); }
+
+        // التحقق من مسائل الجمع (القسم الأول والثاني)
+        window.checkMathAnswer = function(problemId) {
+            const btn = document.getElementById(`btn_${problemId}`);
+            const fb = document.getElementById(`fb_${problemId}`);
+            
+            const expectedEqN = parseInt(btn.getAttribute('data-eqn'));
+            const expectedAnsN = parseInt(btn.getAttribute('data-ansn'));
+            const expectedAnsD = parseInt(btn.getAttribute('data-ansd'));
+
+            const userEqN = parseInt(document.getElementById(`eq_n_${problemId}`).value) || 0;
+            const userAnsN = parseInt(document.getElementById(`ans_n_${problemId}`).value) || 0;
+            const userAnsD = parseInt(document.getElementById(`ans_d_${problemId}`).value) || 0;
+
+            if (userEqN === expectedEqN && userAnsN === expectedAnsN && userAnsD === expectedAnsD) {
+                fb.innerHTML = "إجابة صحيحة! بطلة 🌟";
+                fb.className = "feedback correct";
+                btn.disabled = true;
+                btn.innerHTML = "أحسنتِ ✔️";
+                document.getElementById(`eq_n_${problemId}`).disabled = true;
+                document.getElementById(`ans_n_${problemId}`).disabled = true;
+                document.getElementById(`ans_d_${problemId}`).disabled = true;
+                updateStars(1);
+            } else {
+                fb.innerHTML = "يوجد خطأ.. تأكدي من التوحيد والجمع 😅";
+                fb.className = "feedback wrong";
+            }
+        }
+
+        // التحقق من المسائل الكلامية
+        window.checkWordAnswer = function(problemId) {
+            const btn = document.getElementById(`btn_${problemId}`);
+            const fb = document.getElementById(`fb_${problemId}`);
+            
+            const expectedAnsN = parseInt(btn.getAttribute('data-ansn'));
+            const expectedAnsD = parseInt(btn.getAttribute('data-ansd'));
+
+            const userAnsN = parseInt(document.getElementById(`w_ans_n_${problemId}`).value) || 0;
+            const userAnsD = parseInt(document.getElementById(`w_ans_d_${problemId}`).value) || 0;
+
+            if (userAnsN === expectedAnsN && userAnsD === expectedAnsD) {
+                fb.innerHTML = "رائعة! إجابتك دقيقة 🌟";
+                fb.className = "feedback correct";
+                btn.disabled = true;
+                btn.innerHTML = "أحسنتِ ✔️";
+                document.getElementById(`w_ans_n_${problemId}`).disabled = true;
+                document.getElementById(`w_ans_d_${problemId}`).disabled = true;
+                updateStars(1);
+            } else {
+                fb.innerHTML = "حاولي مرة أخرى وتأكدي من توحيد المقام 😅";
+                fb.className = "feedback wrong";
+            }
+        }
+
+        // إظهار النافذة المنبثقة
+        window.submitResults = function() {
+            const studentName = document.getElementById('studentName').value.trim();
+            if (!studentName) {
+                alert("يرجى كتابة اسمك في أعلى الصفحة يا بطلة قبل إرسال النتيجة!");
+                document.getElementById('studentName').focus();
+                return;
+            }
+            
+            document.getElementById('modalTitle').innerText = `عمل رائع يا ${studentName}!`;
+            document.getElementById('modalStarsCount').innerText = stars;
+            document.getElementById('resultModal').classList.add('active');
+        }
+
+        // إغلاق النافذة المنبثقة
+        window.closeModal = function() {
+            document.getElementById('resultModal').classList.remove('active');
+        }
+
+        // تهيئة الصفحة
+        window.onload = () => {
+            // توليد 3 مسائل لكل قسم
+            for(let i=1; i<=3; i++) {
+                buildAdditionProblem('shapes-addition-container', i, true);  // القسم 1 (مع أشكال)
+                buildAdditionProblem('steps-addition-container', i, false); // القسم 2 (بدون أشكال)
+                buildWordProblem('word-container', i);                      // القسم 3 (مسائل كلامية)
+            }
+        };
+    </script>
+</body>
+</html>
